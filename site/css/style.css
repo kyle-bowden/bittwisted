@@ -372,6 +372,14 @@ main > .hero {
   background: var(--panel);
 }
 
+.bench .bench-clip {
+  display: block;
+  width: 150px;
+  max-width: 100%;
+  height: auto;
+  margin: 0 0 18px;
+}
+
 .bench h2,
 .bench h3 {
   margin: 0.2em 0 0.35em;

@@ -1,3 +1,4 @@
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -5,8 +6,9 @@ from pathlib import Path
 sys.path.insert(0, "tools")
 import check_site  # noqa: E402
 
-BUILT = ["index.html", "desktop-destruction/index.html", "zazoo/index.html"]
-PENDING = {"/games/", "/art/", "/about/"}
+BUILT = ["index.html", "desktop-destruction/index.html", "zazoo/index.html",
+         "games/index.html", "art/index.html"]
+PENDING = {"/about/"}
 
 
 def page(path: str) -> str:
@@ -49,14 +51,28 @@ class ContentTest(unittest.TestCase):
         self.assertIn("Sandbox", html)
         self.assertIn("Challenges", html)
         self.assertGreaterEqual(html.count('<img'), 3)
-        self.assertGreaterEqual(len(__import__("re").findall(r'<img[^>]+src="/img/dd/', html)), 3)
+        self.assertGreaterEqual(len(re.findall(r'<img[^>]+src="/img/dd/', html)), 3)
 
     def test_zazoo_page(self):
         html = page("zazoo/index.html")
         for needle in ("1,700+", "4.98", "43", "86%", "Almancil", "https://zazoo.fun/software",
                        "Aug\u2013Nov 2026, from Zazoo's own venue"):
             self.assertIn(needle, html)
-        self.assertGreaterEqual(len(__import__("re").findall(r'<img[^>]+src="/img/zazoo/', html)), 1)
+        self.assertGreaterEqual(len(re.findall(r'<img[^>]+src="/img/zazoo/', html)), 1)
+
+    def test_games_page(self):
+        html = page("games/index.html")
+        self.assertIn("/desktop-destruction/", html)
+        self.assertIn("https://kyle-bowden.github.io/pyramid_builder/", html)
+        self.assertIn("20 years", html)
+        self.assertIn('<ol class="timeline">', html)
+
+    def test_art_page(self):
+        html = page("art/index.html")
+        self.assertEqual(html.count("<figure"), 3)
+        self.assertEqual(html.count("<figcaption>"), 3)
+        self.assertIn("polymer clay, painted", html)
+        self.assertIn("fan art", html)
 
 
 if __name__ == "__main__":
