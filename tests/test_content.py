@@ -7,7 +7,6 @@ sys.path.insert(0, "tools")
 import check_site  # noqa: E402
 
 
-
 def page(path: str) -> str:
     return (Path("site") / path).read_text(encoding="utf-8")
 
