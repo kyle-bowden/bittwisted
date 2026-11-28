@@ -16,8 +16,9 @@
   --accent-wash: #b6f36b1a;
   --accent-hover: #ccf895;
   --bench-bg: #101418cc;
+  --sand: #e9dcc0;
 
-  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", SFMono-Regular, Menlo, "DejaVu Sans Mono", "Liberation Mono", monospace;
   --sans: system-ui, sans-serif;
 
   --cell: 22px;
@@ -374,10 +375,18 @@ main > .hero {
 
 .bench .bench-clip {
   display: block;
-  width: 150px;
+  width: 300px;
   max-width: 100%;
   height: auto;
   margin: 0 0 18px;
+  background: var(--sand);
+  image-rendering: pixelated;
+}
+
+.bench .shot-natural {
+  width: auto;
+  max-width: min(345px, 100%);
+  margin-inline: auto;
 }
 
 .bench h2,
@@ -585,6 +594,10 @@ a.tile:hover {
   border: 1px solid var(--panel-border);
   color: var(--muted);
   font-size: 0.9375rem;
+}
+
+.stats + .stats-source {
+  margin-top: 16px;
 }
 
 .stat strong {
