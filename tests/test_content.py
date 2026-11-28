@@ -5,8 +5,8 @@ from pathlib import Path
 sys.path.insert(0, "tools")
 import check_site  # noqa: E402
 
-BUILT = ["index.html", "desktop-destruction/index.html"]
-PENDING = {"/games/", "/art/", "/about/", "/zazoo/"}
+BUILT = ["index.html", "desktop-destruction/index.html", "zazoo/index.html"]
+PENDING = {"/games/", "/art/", "/about/"}
 
 
 def page(path: str) -> str:
@@ -50,6 +50,13 @@ class ContentTest(unittest.TestCase):
         self.assertIn("Challenges", html)
         self.assertGreaterEqual(html.count('<img'), 3)
         self.assertGreaterEqual(len(__import__("re").findall(r'<img[^>]+src="/img/dd/', html)), 3)
+
+    def test_zazoo_page(self):
+        html = page("zazoo/index.html")
+        for needle in ("1,700+", "4.98", "43", "86%", "Almancil", "https://zazoo.fun/software",
+                       "Aug\u2013Nov 2026, from Zazoo's own venue"):
+            self.assertIn(needle, html)
+        self.assertGreaterEqual(len(__import__("re").findall(r'<img[^>]+src="/img/zazoo/', html)), 1)
 
 
 if __name__ == "__main__":
