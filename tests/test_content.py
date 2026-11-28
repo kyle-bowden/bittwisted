@@ -71,8 +71,12 @@ class ContentTest(unittest.TestCase):
         html = page("art/index.html")
         self.assertEqual(html.count("<figure"), 3)
         self.assertEqual(html.count("<figcaption>"), 3)
-        self.assertIn("polymer clay, painted", html)
-        self.assertIn("fan art", html)
+        self.assertEqual(
+            re.findall(r"<figcaption>(.*?)</figcaption>", html),
+            ["Character study, polymer clay, painted",
+             "Vulture, polymer clay, painted",
+             "Minion (fan art), polymer clay, painted"],
+        )
 
 
 if __name__ == "__main__":
