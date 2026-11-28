@@ -6,9 +6,6 @@ from pathlib import Path
 sys.path.insert(0, "tools")
 import check_site  # noqa: E402
 
-BUILT = ["index.html", "desktop-destruction/index.html", "zazoo/index.html",
-         "games/index.html", "art/index.html"]
-PENDING = {"/about/"}
 
 
 def page(path: str) -> str:
@@ -17,12 +14,7 @@ def page(path: str) -> str:
 
 class ContentTest(unittest.TestCase):
     def test_whole_site_checks_clean(self):
-        # Links to pages from later tasks are not broken yet; Task 8 removes this filter.
-        problems = [
-            p for p in check_site.check(Path("site"), BUILT)
-            if not (p.startswith("broken-link") and p.rsplit(": ", 1)[1] in PENDING)
-        ]
-        self.assertEqual(problems, [])
+        self.assertEqual(check_site.check(Path("site")), [])
 
     def test_home_features_desktop_destruction(self):
         html = page("index.html")
@@ -77,6 +69,31 @@ class ContentTest(unittest.TestCase):
              "Vulture, polymer clay, painted",
              "Minion (fan art), polymer clay, painted"],
         )
+
+    def test_about_page(self):
+        html = page("about/index.html")
+        for needle in ("artist by mind", "South Africa", "London", "Equal Experts"):
+            self.assertIn(needle, html)
+        self.assertNotIn("Senior System Developer", html)
+
+    def test_sitemap_lists_every_page(self):
+        xml = page("sitemap.xml")
+        for name in check_site.PAGES:
+            if name == "404.html":
+                continue
+            url = "https://bittwisted.co.uk/" + name.removesuffix("index.html")
+            self.assertIn("<loc>%s</loc>" % url, xml)
+        self.assertNotIn("404", xml)
+
+    def test_robots_points_to_sitemap(self):
+        txt = page("robots.txt")
+        self.assertIn("Sitemap: https://bittwisted.co.uk/sitemap.xml", txt)
+        self.assertIn("Allow: /", txt)
+
+    def test_404_page(self):
+        html = page("404.html")
+        self.assertIn("&gt; 404: nothing built here yet", html)
+        self.assertIn('href="/"', html)
 
 
 if __name__ == "__main__":
