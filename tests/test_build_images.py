@@ -35,7 +35,8 @@ class BuildImagesTest(unittest.TestCase):
     def test_writes_webp_and_jpg_per_width(self):
         build_images.build(self.make(2000, 1500), self.out)
         self.assertEqual(len(self.names()), 6)
-        self.assertEqual(Image.open(self.out / "a-960.webp").size, (960, 720))
+        with Image.open(self.out / "a-960.webp") as im:
+            self.assertEqual(im.size, (960, 720))
 
     def test_never_upscales(self):
         build_images.build(self.make(700, 700), self.out)
@@ -62,10 +63,10 @@ class BuildImagesTest(unittest.TestCase):
         img.save(p, exif=exif)
         build_images.build(p, self.out)
         for f in self.out.iterdir():
-            im = Image.open(f)
-            self.assertGreater(im.height, im.width)
-            self.assertEqual(len(im.getexif()), 0)
-            self.assertNotIn("exif", im.info)
+            with Image.open(f) as im:
+                self.assertGreater(im.height, im.width)
+                self.assertEqual(len(im.getexif()), 0)
+                self.assertNotIn("exif", im.info)
 
     def test_outputs_under_350kb(self):
         build_images.build(self.make(3456, 4608, noisy=True), self.out)
