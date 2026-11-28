@@ -29,6 +29,9 @@ MAX_GIF = 3 * 1024 * 1024
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".avif", ".svg"}
 CSS_URL = re.compile(r"url\(\s*['\"]?([^'\")]+?)['\"]?\s*\)")
 NON_FILE = ("mailto:", "tel:", "data:", "javascript:")
+REDUCED_MOTION = re.compile(r"prefers-reduced-motion\s*:\s*reduce\b")
+META_KEYS = ("description", "og:title", "og:description", "og:image", "twitter:card", "canonical", "og:url")
+NOT_FOUND = "404.html"  # never indexed or shared: no canonical, no og:url
 
 
 class _Page(HTMLParser):
@@ -101,7 +104,7 @@ class _Page(HTMLParser):
             for url in self._srcset(a.get("srcset")):
                 self.loads.append(url)
                 self.images.append(url)
-            if self._pictures and "prefers-reduced-motion" in a.get("media", ""):
+            if self._pictures and REDUCED_MOTION.search(a.get("media", "")):
                 self._pictures[-1] = True
         elif tag == "img":
             self._img(a)
@@ -224,7 +227,9 @@ def check(site, pages=PAGES):
             problems.append("missing-meta: %s: title" % name)
         if "viewport" not in page.meta:
             problems.append("missing-meta: %s: viewport" % name)
-        for key in ("description", "og:title", "og:description", "og:image", "twitter:card", "canonical"):
+        for key in META_KEYS:
+            if Path(name).name == NOT_FOUND and key in ("canonical", "og:url"):
+                continue
             if key not in page.meta:
                 problems.append("missing-meta: %s: %s" % (name, key))
         if page.h1 != 1:

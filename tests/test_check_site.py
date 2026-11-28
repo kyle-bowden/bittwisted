@@ -18,6 +18,7 @@ META = {
     "og:image": '<meta property="og:image" content="/img/og.png">',
     "twitter:card": '<meta name="twitter:card" content="summary_large_image">',
     "canonical": '<link rel="canonical" href="https://bittwisted.co.uk/">',
+    "og:url": '<meta property="og:url" content="https://bittwisted.co.uk/">',
 }
 
 
@@ -107,6 +108,18 @@ class CheckSiteTest(unittest.TestCase):
             self.write_pages(meta=meta)
             self.assertRule("missing-meta")
 
+    def test_404_exempt_from_canonical_and_og_url(self):
+        meta = {k: v for k, v in META.items() if k not in ("canonical", "og:url")}
+        (self.site / "404.html").write_text(page(meta=meta), encoding="utf-8")
+        self.assertEqual(check_site.check(self.site, ["404.html"]), [])
+        self.write_pages(meta=meta)  # other pages are not exempt
+        self.assertIn("missing-meta: index.html: canonical", self.problems())
+        self.assertIn("missing-meta: index.html: og:url", self.problems())
+        for key in ("description", "og:title", "og:description", "og:image", "twitter:card"):
+            rest = {k: v for k, v in meta.items() if k != key}
+            (self.site / "404.html").write_text(page(meta=rest), encoding="utf-8")
+            self.assertIn("missing-meta: 404.html: %s" % key, check_site.check(self.site, ["404.html"]))
+
     def test_og_image_must_exist(self):
         (self.site / "img" / "og.png").unlink()
         self.assertRule("broken-link")
@@ -166,6 +179,9 @@ class CheckSiteTest(unittest.TestCase):
         self.write_pages(body_extra='<img src="/img/a.gif" alt="" width="1" height="1">')
         self.assertRule("gif-needs-still")
         self.write_pages(body_extra='<picture><source media="(min-width: 10px)" srcset="/img/og.png">'
+                                    '<img src="/img/a.gif" alt="" width="1" height="1"></picture>')
+        self.assertRule("gif-needs-still")
+        self.write_pages(body_extra='<picture><source media="(prefers-reduced-motion: no-preference)" srcset="/img/og.png">'
                                     '<img src="/img/a.gif" alt="" width="1" height="1"></picture>')
         self.assertRule("gif-needs-still")
 
