@@ -25,7 +25,7 @@ NAV = ["/#work", "/games/", "/art/", "/about/", "mailto:kyle.bowden@bittwisted.c
 
 HOST = "bittwisted.co.uk"
 MAX_IMAGE = 350 * 1024
-MAX_GIF = 3 * 1024 * 1024
+MAX_GIF = 3 * 1024 * 1024  # animated pictures: GIF, animated WebP
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".avif", ".svg"}
 CSS_URL = re.compile(r"url\(\s*['\"]?([^'\")]+?)['\"]?\s*\)")
 NON_FILE = ("mailto:", "tel:", "data:", "javascript:")
@@ -170,13 +170,25 @@ def _exists(site, base, url):
     return target.is_file() and site.resolve() in target.parents
 
 
+def _animated(path):
+    """Whether the picture at `path` moves: a GIF, or a WebP flagged as animated."""
+    suffix = path.suffix.lower()
+    if suffix == ".gif":
+        return True
+    if suffix != ".webp":
+        return False
+    with path.open("rb") as f:
+        head = f.read(21)
+    return len(head) == 21 and head[12:16] == b"VP8X" and bool(head[20] & 0x02)
+
+
 def _weight(site, base, url):
     """(rule, detail) if the picture `url` is too heavy on disk, else None."""
     path = _resolve(site, base, url)
     if path.suffix.lower() not in IMAGE_EXTS or not path.is_file():
         return None
     size = path.stat().st_size
-    limit = MAX_GIF if path.suffix.lower() == ".gif" else MAX_IMAGE
+    limit = MAX_GIF if _animated(path) else MAX_IMAGE
     if size > limit:
         return ("image-too-heavy", "%s is %d KB, limit %d KB" % (url, size // 1024, limit // 1024))
     return None

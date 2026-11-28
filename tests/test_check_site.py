@@ -174,6 +174,22 @@ class CheckSiteTest(unittest.TestCase):
         self.gif_page(4 * 1024 * 1024)
         self.assertRule("image-too-heavy")
 
+    def webp(self, size, animated):
+        """A WebP of `size` bytes whose VP8X header does (or not) flag animation."""
+        flags = b"\x02" if animated else b"\x00"
+        head = b"RIFF" + (size - 8).to_bytes(4, "little") + b"WEBP" + b"VP8X" + (10).to_bytes(4, "little") + flags
+        (self.site / "img" / "a.webp").write_bytes(head + b"x" * (size - len(head)))
+        self.write_pages(body_extra='<picture><source type="image/webp" srcset="/img/a.webp">'
+                                    '<img src="/img/og.png" alt="" width="1" height="1"></picture>')
+
+    def test_animated_webp_gets_gif_limit(self):
+        self.webp(2 * 1024 * 1024, animated=True)
+        self.assertEqual(self.problems(), [])
+        self.webp(4 * 1024 * 1024, animated=True)
+        self.assertRule("image-too-heavy")
+        self.webp(400 * 1024, animated=False)
+        self.assertRule("image-too-heavy")
+
     def test_gif_needs_still(self):
         (self.site / "img" / "a.gif").write_bytes(b"x")
         self.write_pages(body_extra='<img src="/img/a.gif" alt="" width="1" height="1">')
