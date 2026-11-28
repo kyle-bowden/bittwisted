@@ -49,7 +49,7 @@ class ContentTest(unittest.TestCase):
         for needle in ("1,700+", "4.98", "43", "86%", "Almancil", "https://zazoo.fun/software",
                        "Aug\u2013Nov 2026, from Zazoo's own venue"):
             self.assertIn(needle, html)
-        self.assertGreaterEqual(len(re.findall(r'<img[^>]+src="/img/zazoo/', html)), 1)
+        self.assertGreaterEqual(len(re.findall(r'<img[^>]+src="/img/zazoo/', html)), 3)
 
     def test_games_page(self):
         html = page("games/index.html")

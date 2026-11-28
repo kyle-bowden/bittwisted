@@ -407,7 +407,8 @@ main > .hero {
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   }
 
-  .bench > :only-child {
+  .bench > :only-child,
+  .bench > .gallery {
     grid-column: 1 / -1;
   }
 }
