@@ -86,6 +86,12 @@ class ContentTest(unittest.TestCase):
             self.assertIn(needle, html)
         self.assertNotIn("Senior System Developer", html)
 
+    def test_about_page_story(self):
+        story = page("about/index.html").split("/story")[1].split("</section>")[0]
+        for needle in ("first console", "fix their computers", "Turbo Pascal", "3 weeks",
+                       "head of department", "matric", "grandmother", 'href="/games/"'):
+            self.assertIn(needle, story)
+
     def test_ai_page_offer(self):
         html = page("ai/index.html")
         for needle in ("Algarve", "remote", "one-to-one", "workshop", "/zazoo/", "20 years"):
