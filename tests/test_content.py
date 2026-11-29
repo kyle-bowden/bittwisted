@@ -90,9 +90,13 @@ class ContentTest(unittest.TestCase):
 
     def test_about_page(self):
         html = page("about/index.html")
-        for needle in ("artist by mind", "South Africa", "London", "Equal Experts"):
+        self.assertIn('Software engineer by mind, <span class="hl">artist at heart</span>', html)
+        for needle in ("South Africa", "London", "Equal Experts"):
             self.assertIn(needle, html)
         self.assertNotIn("Senior System Developer", html)
+        for path in ("about/index.html", "art/index.html"):
+            self.assertNotIn("by mind,", page(path).replace("engineer by mind,", ""))
+            self.assertNotIn("engineer at heart", page(path))
         self.assertIn("I have been developing software for 20+ years", html)
 
     def section(self, html, label):
