@@ -702,6 +702,7 @@ a.tile:hover {
 }
 
 .inbox-demo__row {
+  --read: 0;
   --done: 1;
   --mark: 1;
   display: grid;
@@ -711,7 +712,7 @@ a.tile:hover {
   height: var(--row-h);
   padding: 0 14px;
   border-bottom: 1px solid var(--panel-border);
-  background-color: color-mix(in srgb, var(--accent) calc(var(--read) * 7%), transparent);
+  background-color: color-mix(in srgb, var(--accent) calc(var(--read) * 7%), var(--panel));
   box-shadow: inset calc(var(--read) * 3px) 0 0 var(--accent);
   transform: translateY(calc(var(--shift) * var(--row-h)));
 }
@@ -731,8 +732,11 @@ a.tile:hover {
 }
 
 .inbox-demo__from {
+  overflow: hidden;
   font-weight: 600;
   line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .inbox-demo__subj {
@@ -768,6 +772,8 @@ a.tile:hover {
 }
 
 .inbox-demo__divider {
+  position: relative;
+  z-index: 1;
   grid-area: 2 / 1;
   align-self: start;
   height: 0;

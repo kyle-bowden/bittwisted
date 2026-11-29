@@ -75,6 +75,23 @@ class InboxCssTest(unittest.TestCase):
         for decl in ("text-overflow: ellipsis", "white-space: nowrap", "overflow: hidden"):
             self.assertIn(decl, subj)
 
+    def test_inbox_divider_paints_above_rows(self):
+        # Rows are transformed, so a plain <p> divider paints under their borders.
+        div = rule(CSS, ".inbox-demo__divider")
+        self.assertIn("position: relative", div)
+        self.assertRegex(div, r"z-index:\s*[1-9]")
+
+    def test_inbox_rows_are_opaque(self):
+        # Rows cross while sorting; see-through rows print text over text.
+        self.assertRegex(rule(self.still, ".inbox-demo__row"),
+                         r"background-color:[^;]*var\(--panel\)\)")
+
+    def test_inbox_senders_truncate(self):
+        # Rows have a fixed height; a wrapped sender spills into the next row.
+        sender = rule(CSS, ".inbox-demo__from")
+        for decl in ("text-overflow: ellipsis", "white-space: nowrap", "overflow: hidden"):
+            self.assertIn(decl, sender)
+
 
 if __name__ == "__main__":
     unittest.main()
