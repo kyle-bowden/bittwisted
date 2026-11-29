@@ -1,0 +1,99 @@
+import re
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, "tools")
+import check_site  # noqa: E402
+
+
+def page(path: str) -> str:
+    return (Path("site") / path).read_text(encoding="utf-8")
+
+
+class ContentTest(unittest.TestCase):
+    def test_whole_site_checks_clean(self):
+        self.assertEqual(check_site.check(Path("site")), [])
+
+    def test_home_features_desktop_destruction(self):
+        html = page("index.html")
+        self.assertIn("https://store.steampowered.com/app/5460370", html)
+        self.assertIn("/desktop-destruction/", html)
+        self.assertIn("coming_soon(steam)", html)
+
+    def test_home_work_section(self):
+        html = page("index.html")
+        self.assertIn('id="work"', html)
+        for href in ("/desktop-destruction/", "/zazoo/", "/games/", "/art/"):
+            self.assertIn('href="%s"' % href, html)
+
+    def test_home_proof_strip(self):
+        html = page("index.html")
+        for name in ("AstraZeneca", "HMRC", "Sky", "The National Archives"):
+            self.assertIn(name, html)
+
+    def test_dd_page(self):
+        html = page("desktop-destruction/index.html")
+        self.assertIn("https://store.steampowered.com/app/5460370", html)
+        self.assertIn("https://desktopdestruction.com/", html)
+        low = html.lower()
+        for material in "glass wood metal paper concrete flesh".split():
+            self.assertIn(material, low)
+        self.assertIn("Sandbox", html)
+        self.assertIn("Challenges", html)
+        self.assertGreaterEqual(html.count('<img'), 3)
+        self.assertGreaterEqual(len(re.findall(r'<img[^>]+src="/img/dd/', html)), 3)
+
+    def test_zazoo_page(self):
+        html = page("zazoo/index.html")
+        for needle in ("1,700+", "4.98", "43", "86%", "Almancil", "https://zazoo.fun/software",
+                       "Aug\u2013Nov 2026, from Zazoo's own venue"):
+            self.assertIn(needle, html)
+        self.assertGreaterEqual(len(re.findall(r'<img[^>]+src="/img/zazoo/', html)), 3)
+
+    def test_games_page(self):
+        html = page("games/index.html")
+        self.assertIn("/desktop-destruction/", html)
+        self.assertIn("https://kyle-bowden.github.io/pyramid_builder/", html)
+        self.assertIn("20 years", html)
+        self.assertIn('<ol class="timeline">', html)
+
+    def test_art_page(self):
+        html = page("art/index.html")
+        self.assertEqual(html.count("<figure"), 3)
+        self.assertEqual(html.count("<figcaption>"), 3)
+        self.assertEqual(
+            re.findall(r"<figcaption>(.*?)</figcaption>", html),
+            ["Character study, polymer clay, painted",
+             "Vulture, polymer clay, painted",
+             "Minion (fan art), polymer clay, painted"],
+        )
+
+    def test_about_page(self):
+        html = page("about/index.html")
+        for needle in ("artist by mind", "South Africa", "London", "Equal Experts"):
+            self.assertIn(needle, html)
+        self.assertNotIn("Senior System Developer", html)
+
+    def test_sitemap_lists_every_page(self):
+        xml = page("sitemap.xml")
+        for name in check_site.PAGES:
+            if name == "404.html":
+                continue
+            url = "https://bittwisted.co.uk/" + name.removesuffix("index.html")
+            self.assertIn("<loc>%s</loc>" % url, xml)
+        self.assertNotIn("404", xml)
+
+    def test_robots_points_to_sitemap(self):
+        txt = page("robots.txt")
+        self.assertIn("Sitemap: https://bittwisted.co.uk/sitemap.xml", txt)
+        self.assertIn("Allow: /", txt)
+
+    def test_404_page(self):
+        html = page("404.html")
+        self.assertIn("&gt; 404: nothing built here yet", html)
+        self.assertIn('href="/"', html)
+
+
+if __name__ == "__main__":
+    unittest.main()
