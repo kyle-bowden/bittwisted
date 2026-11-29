@@ -93,6 +93,7 @@ class ContentTest(unittest.TestCase):
         for needle in ("artist by mind", "South Africa", "London", "Equal Experts"):
             self.assertIn(needle, html)
         self.assertNotIn("Senior System Developer", html)
+        self.assertIn("I have been developing software for 20+ years", html)
 
     def section(self, html, label):
         return html.split('<p class="label">%s</p>' % label)[1].split("</section>")[0]
