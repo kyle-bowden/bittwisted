@@ -182,6 +182,18 @@ class ContentTest(unittest.TestCase):
         self.assertRegex(cap, r'<label class="inbox-demo__pause[^"]*"><input type="checkbox"> pause</label>')
         self.assertNotIn("aria-hidden", cap)
 
+    def test_ai_page_ai_works_alongside_people(self):
+        # The pitch is working alongside AI as a tool, not replacing people with it.
+        html = page("ai/index.html")
+        hero = html.split('class="hero"')[1].split("</section>")[0]
+        self.assertIn("work alongside it", hero)
+        labels = re.findall(r'<p class="label">(/[a-z_]+)</p>', html)
+        self.assertEqual(labels[:2], ["/how", "/approach"])
+        approach = html.split('<p class="label">/approach</p>')[1].split("</section>")[0]
+        for needle in ("alongside your team, not instead of it",
+                       "not here to help you replace people", "as a tool", "final say"):
+            self.assertIn(needle, approach)
+
     def test_ai_page_no_third_party_brands(self):
         low = page("ai/index.html").lower()
         for name in ("openai", "openworks", "chatgpt"):
