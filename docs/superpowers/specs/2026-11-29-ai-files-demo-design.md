@@ -11,7 +11,7 @@
   - pure CSS, a 12 s loop, always running (also under reduced motion: owner's call);
   - a pause checkbox (WCAG 2.2.2);
   - the base styles are the finished still.
-- Bar: `downloads (6)` and a status that goes `ai: reading…` → `ai: sorting` → `ai: done · 6 files renamed and filed`.
+- Bar: `downloads (6)` and a status that goes `ai: reading…` → `ai: sorting` → `ai: done · 6 filed` (short enough to stay on one line at 360px).
 - Start: three empty folders (`invoices/`, `receipts/`, `photos/`) above six loose files with messy names.
 - Reading: AI highlights each file in turn, about 0.9 s apart (same timing as the inbox demo). As it finishes each file:
   - the messy name crossfades to a clear name;

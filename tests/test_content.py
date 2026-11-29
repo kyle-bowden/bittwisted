@@ -196,6 +196,9 @@ class ContentTest(unittest.TestCase):
         # The empty-folder text is only for the start of the loop.
         self.assertEqual(len(re.findall(r'<span aria-hidden="true">empty</span><span>2 files</span>', rows)), 3)
         self.assertRegex(fig, r'class="files-demo__bar" aria-hidden="true"')
+        # The final status stays short: longer text wraps the bar at 360px.
+        self.assertEqual(re.findall(r'<span class="tag">(ai: [^<]+)<', fig),
+                         ["ai: reading…", "ai: sorting", "ai: done · 6 filed"])
         cap = fig.split("<figcaption>")[1].split("</figcaption>")[0]
         self.assertIn("An example: AI reads each file, gives it a clear name and moves it into the right folder.", cap)
         self.assertRegex(cap, r'<label class="files-demo__pause tag"><input type="checkbox"> pause</label>')

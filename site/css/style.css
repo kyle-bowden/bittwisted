@@ -666,6 +666,10 @@ a.tile:hover {
 .inbox-demo {
   --row-h: 3.375rem;
   --inbox-loop: 12s;
+}
+
+.inbox-demo,
+.files-demo {
   display: grid;
   max-width: 40rem;
   margin: 0 0 32px;
@@ -674,7 +678,8 @@ a.tile:hover {
   border-radius: var(--radius);
 }
 
-.inbox-demo__bar {
+.inbox-demo__bar,
+.files-demo__bar {
   display: flex;
   justify-content: space-between;
   gap: 12px;
@@ -682,21 +687,25 @@ a.tile:hover {
   border-bottom: 1px solid var(--panel-border);
 }
 
-.inbox-demo__status {
+.inbox-demo__status,
+.files-demo__status {
   display: grid;
   text-align: right;
 }
 
-.inbox-demo__status > * {
+.inbox-demo__status > *,
+.files-demo__status > * {
   grid-area: 1 / 1;
   opacity: 0;
 }
 
-.inbox-demo__status > :last-child {
+.inbox-demo__status > :last-child,
+.files-demo__status > :last-child {
   opacity: 1;
 }
 
-.inbox-demo__rows {
+.inbox-demo__rows,
+.files-demo__rows {
   grid-area: 2 / 1;
   margin: 0;
   padding: 0;
@@ -793,7 +802,8 @@ a.tile:hover {
   transform: translateY(-50%);
 }
 
-.inbox-demo figcaption {
+.inbox-demo figcaption,
+.files-demo figcaption {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -830,7 +840,8 @@ a.tile:hover {
 .inbox-demo__row:nth-child(6) { animation-name: inbox-row-6, inbox-sort; }
 
 /* Pause (WCAG 2.2.2): a plain checkbox, no script. */
-.inbox-demo__pause {
+.inbox-demo__pause,
+.files-demo__pause {
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -839,7 +850,8 @@ a.tile:hover {
   cursor: pointer;
 }
 
-.inbox-demo__pause input {
+.inbox-demo__pause input,
+.files-demo__pause input {
   width: 16px;
   height: 16px;
   margin: 0;
@@ -925,6 +937,151 @@ a.tile:hover {
   65%, 100% { opacity: 1; }
 }
 
+/* ---------- Files demo (/ai/) ----------
+   A messy downloads folder: AI reads each file, renames it, tags its
+   folder, then files it. Shares the inbox demo's frame, its read timing
+   (inbox-row-N) and its status and fade keyframes. The base values are the
+   finished still (renamed, filed, tags gone). Always loops, like the inbox. */
+
+@property --sorted {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+.files-demo {
+  --row-h: 2.75rem;
+  --files-loop: 12s;
+}
+
+.files-demo__row {
+  --read: 0;
+  --done: 1;
+  --sorted: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+  height: var(--row-h);
+  padding: 0 14px;
+  border-bottom: 1px solid var(--panel-border);
+  font-size: 0.875rem;
+  background-color: color-mix(in srgb, var(--accent) calc(var(--read) * 7%), var(--panel));
+  box-shadow: inset calc(var(--read) * 3px) 0 0 var(--accent);
+  transform: translateY(calc(var(--shift) * var(--row-h)));
+}
+
+/* Rows 1-3 are folders, 4-9 loose files. Sorted order:
+   invoices/ 4 7 · receipts/ 6 9 · photos/ 5 8. */
+.files-demo__row:nth-child(1) { --shift: 0; }
+.files-demo__row:nth-child(2) { --shift: 2; }
+.files-demo__row:nth-child(3) { --shift: 4; }
+.files-demo__row:nth-child(4) { --shift: -2; }
+.files-demo__row:nth-child(5) { --shift: 3; }
+.files-demo__row:nth-child(6) { --shift: -1; }
+.files-demo__row:nth-child(7) { --shift: -4; }
+.files-demo__row:nth-child(8) { --shift: 1; }
+.files-demo__row:nth-child(9) { --shift: -3; }
+
+.files-demo__folder,
+.files-demo__old,
+.files-demo__new {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.files-demo__folder {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.files-demo__count,
+.files-demo__name {
+  display: grid;
+  min-width: 0;
+}
+
+.files-demo__count > *,
+.files-demo__name > * {
+  grid-area: 1 / 1;
+}
+
+.files-demo__count {
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-align: right;
+}
+
+.files-demo__count > :first-child { opacity: calc(1 - var(--sorted)); }
+.files-demo__count > :last-child { opacity: var(--sorted); }
+
+/* Filed files sit indented under their folder. */
+.files-demo__name {
+  transform: translateX(calc(var(--sorted) * 1rem));
+}
+
+.files-demo__old {
+  color: var(--muted);
+  opacity: calc(1 - var(--done));
+}
+
+.files-demo__new {
+  opacity: var(--done);
+}
+
+.files-demo__to {
+  padding: 2px 8px;
+  border: 1px solid;
+  font-size: 0.75rem;
+  opacity: calc(var(--done) * (1 - var(--sorted)));
+  transform: translateX(calc((1 - var(--done)) * 6px));
+}
+
+.files-demo__to::before {
+  content: "→ ";
+  content: "→ " / "";
+}
+
+.files-demo__rows {
+  animation: inbox-fade var(--files-loop) linear infinite;
+}
+
+.files-demo__status > *,
+.files-demo__row {
+  animation: var(--files-loop) linear infinite;
+}
+
+.files-demo__status > :nth-child(1) { animation-name: inbox-status-1; }
+.files-demo__status > :nth-child(2) { animation-name: inbox-status-2; }
+.files-demo__status > :nth-child(3) { animation-name: inbox-status-3; }
+
+.files-demo__row:nth-child(1) { animation-name: files-sort; }
+.files-demo__row:nth-child(2) { animation-name: files-sort; }
+.files-demo__row:nth-child(3) { animation-name: files-sort; }
+.files-demo__row:nth-child(4) { animation-name: inbox-row-1, files-sort; }
+.files-demo__row:nth-child(5) { animation-name: inbox-row-2, files-sort; }
+.files-demo__row:nth-child(6) { animation-name: inbox-row-3, files-sort; }
+.files-demo__row:nth-child(7) { animation-name: inbox-row-4, files-sort; }
+.files-demo__row:nth-child(8) { animation-name: inbox-row-5, files-sort; }
+.files-demo__row:nth-child(9) { animation-name: inbox-row-6, files-sort; }
+
+.files-demo:has(.files-demo__pause :checked) * {
+  animation-play-state: paused;
+}
+
+@keyframes files-sort {
+  0%, 56.67% {
+    --sorted: 0;
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.6, 0.05, 0.3, 1);
+  }
+  63.33%, 100% {
+    --sorted: 1;
+    transform: translateY(calc(var(--shift) * var(--row-h)));
+  }
+}
+
 /* ---------- Small screens ---------- */
 
 @media (max-width: 600px) {
@@ -947,7 +1104,7 @@ a.tile:hover {
 /* ---------- Motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {
-  *:not(.inbox-demo *),
+  *:not(.inbox-demo *):not(.files-demo *),
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
