@@ -201,13 +201,16 @@ class ContentTest(unittest.TestCase):
                          ["ai: reading…", "ai: sorting", "ai: done · 6 filed"])
         cap = fig.split("<figcaption>")[1].split("</figcaption>")[0]
         self.assertIn("An example: AI reads each file, gives it a clear name and moves it into the right folder.", cap)
-        self.assertRegex(cap, r'<label class="files-demo__pause tag"><input type="checkbox"> pause</label>')
+        self.assertRegex(cap, r'<label class="files-demo__pause tag"><input type="checkbox"> pause'
+                              r'<span class="visually-hidden"> files demo</span></label>')
 
     def test_ai_inbox_demo_can_be_paused(self):
         # WCAG 2.2.2: the loop runs past 5 s, so visitors need a pause.
         fig = page("ai/index.html").split('<figure class="inbox-demo">')[1].split("</figure>")[0]
         cap = fig.split("<figcaption>")[1].split("</figcaption>")[0]
-        self.assertRegex(cap, r'<label class="inbox-demo__pause[^"]*"><input type="checkbox"> pause</label>')
+        # Two demos, two pause boxes: the hidden text tells them apart for screen readers.
+        self.assertRegex(cap, r'<label class="inbox-demo__pause[^"]*"><input type="checkbox"> pause'
+                              r'<span class="visually-hidden"> inbox demo</span></label>')
         self.assertNotIn("aria-hidden", cap)
 
     def test_ai_page_ai_works_alongside_people(self):

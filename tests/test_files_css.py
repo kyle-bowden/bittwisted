@@ -71,6 +71,19 @@ class FilesCssTest(unittest.TestCase):
         self.assertRegex(CSS, r"\.files-demo:has\(\.files-demo__pause :checked\) \*\s*\{"
                               r"[^}]*animation-play-state:\s*paused")
 
+    def test_paused_rows_stay_visible(self):
+        # Pausing inside the loop-boundary fade must not leave a blank panel.
+        # !important beats the running animation but keeps it in sync on resume.
+        for demo in ("inbox", "files"):
+            self.assertRegex(CSS, r"\.%s-demo:has\(\.%s-demo__pause :checked\) \.%s-demo__rows\s*\{"
+                                  r"[^}]*opacity:\s*1 !important" % (demo, demo, demo))
+
+    def test_visually_hidden_helper(self):
+        body = rule(CSS, ".visually-hidden")
+        for decl in ("position: absolute", "width: 1px", "height: 1px", "overflow: hidden",
+                     "clip-path: inset(50%)", "white-space: nowrap"):
+            self.assertIn(decl, body)
+
     def test_files_finished_still(self):
         row = rule(self.still, ".files-demo__row")
         self.assertRegex(row, r"--read:\s*0;")

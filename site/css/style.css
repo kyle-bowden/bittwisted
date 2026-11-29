@@ -638,6 +638,16 @@ a.tile:hover {
   background: var(--accent);
 }
 
+/* Read by screen readers, not shown. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* ---------- Inbox demo (/ai/) ----------
    The base values are the finished still (every email tagged, leads
    first) for anything that does not run the animations. The loop always
@@ -863,6 +873,12 @@ a.tile:hover {
   animation-play-state: paused;
 }
 
+/* Paused inside the loop-boundary fade: keep the rows visible. !important
+   beats the animation without restarting it, so resume stays in sync. */
+.inbox-demo:has(.inbox-demo__pause :checked) .inbox-demo__rows {
+  opacity: 1 !important;
+}
+
 /* 12 s loop: fade in, read rows one by one (0.9 s apart), sort at ~6.8 s,
    hold, fade out. Each row: highlight + marks on, then tag in. */
 @keyframes inbox-row-1 {
@@ -1068,6 +1084,10 @@ a.tile:hover {
 
 .files-demo:has(.files-demo__pause :checked) * {
   animation-play-state: paused;
+}
+
+.files-demo:has(.files-demo__pause :checked) .files-demo__rows {
+  opacity: 1 !important;
 }
 
 @keyframes files-sort {
