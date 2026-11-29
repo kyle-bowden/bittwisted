@@ -106,7 +106,10 @@ class ContentTest(unittest.TestCase):
         for needle in ("first console when I was four", "building my own PCs",
                        "paying me to fix their computers", "Turbo Pascal", "three weeks",
                        "my friends and my teacher", "head of department",
-                       "fixed it right there while she watched", "matric exam twice"):
+                       "fixed it right there while she watched",
+                       "one of the most important skills in software development",
+                       "helping the matric (final-year) students", "a year below them",
+                       "matric computer science exam twice", "no one else had had the chance"):
             self.assertIn(needle, story)
         career = self.section(html, "/career")
         for needle in ("South Africa in 2008", "London in 2015", "Equal Experts",
