@@ -106,6 +106,13 @@ class ContentTest(unittest.TestCase):
                        'href="https://www.linkedin.com/in/kyle-bowden-761b366b/" rel="noopener"'):
             self.assertIn(needle, why)
 
+    def test_ai_page_examples_are_everyday_work_not_marketing(self):
+        ex = page("ai/index.html").split("/examples")[1].split("</section>")[0].lower()
+        for word in ("customer", "outreach", "ad campaign", "marketing"):
+            self.assertNotIn(word, ex)
+        for needle in ("time", "money", "admin", "email"):
+            self.assertIn(needle, ex)
+
     def test_ai_page_cta(self):
         self.assertIn('href="mailto:kyle.bowden@bittwisted.co.uk?subject=AI%20training"',
                       page("ai/index.html"))

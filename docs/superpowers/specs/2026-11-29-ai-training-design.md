@@ -22,7 +22,7 @@ Kyle offers paid, hands-on AI training that helps small businesses put AI to wor
 - Paid. Price on request: "get in touch for a price".
 - Three steps: pick a task that matters to the business; work out together how AI can help and put it to work; build the skills so the team carries on alone.
 - Formats: one-to-one sessions; team workshops.
-- Example help: finding new customers, drafting outreach, running an ad campaign, building a small tool the team keeps using.
+- Example help (revised 2026-11-29, Kyle is not a marketer): streamlining everyday business-as-usual work to save time and money: admin and data entry, routine emails and enquiries, pulling details from invoices/orders/forms, building a small tool the team keeps using.
 - Proof: existing allowed facts only (20 years of software; built and runs the Zazoo venue in the Algarve and wrote its software). No claim that Zazoo used AI.
 - Added 2026-11-29 (Kyle, and LinkedIn): building AI systems for about the last two years. AstraZeneca (lead, Oct 2024 – Feb 2025): reusable backend and frontend components for AI systems such as RAG, cutting development time and cost of new AI solutions. Parloa (Apr 2025 – now): building agentic AI solutions. Link to LinkedIn for the full history.
 
