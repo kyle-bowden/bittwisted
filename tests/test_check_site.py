@@ -48,7 +48,7 @@ class CheckSiteTest(unittest.TestCase):
         (self.site / "css").mkdir()
         (self.site / "img" / "og.png").write_bytes(b"x" * 100)
         self.write_pages()
-        for extra in ("art", "about"):  # (nav targets outside the 2-page list)
+        for extra in ("ai", "art", "about"):  # (nav targets outside the 2-page list)
             (self.site / extra).mkdir()
             (self.site / extra / "index.html").write_text("", encoding="utf-8")
 
