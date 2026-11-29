@@ -27,6 +27,13 @@ class ContentTest(unittest.TestCase):
         for href in ("/desktop-destruction/", "/zazoo/", "/games/", "/art/"):
             self.assertIn('href="%s"' % href, html)
 
+    def test_home_links_ai_training(self):
+        html = page("index.html")
+        self.assertIn('id="ai"', html)
+        section = html.split('id="ai"')[1].split("</section>")[0]
+        self.assertIn('href="/ai/"', section)
+        self.assertIn("Algarve", section)
+
     def test_home_proof_strip(self):
         html = page("index.html")
         for name in ("AstraZeneca", "HMRC", "Sky", "The National Archives"):
