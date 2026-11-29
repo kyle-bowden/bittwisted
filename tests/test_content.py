@@ -100,6 +100,12 @@ class ContentTest(unittest.TestCase):
         for name in ("openai", "openworks", "chatgpt"):
             self.assertNotIn(name, low)
 
+    def test_ai_page_why_me_shows_ai_work(self):
+        why = page("ai/index.html").split("/why_me")[1].split("</section>")[0]
+        for needle in ("AstraZeneca", "Parloa", "agentic",
+                       'href="https://www.linkedin.com/in/kyle-bowden-761b366b/" rel="noopener"'):
+            self.assertIn(needle, why)
+
     def test_ai_page_cta(self):
         self.assertIn('href="mailto:kyle.bowden@bittwisted.co.uk?subject=AI%20training"',
                       page("ai/index.html"))
