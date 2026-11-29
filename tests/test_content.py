@@ -7,6 +7,10 @@ sys.path.insert(0, "tools")
 import check_site  # noqa: E402
 
 
+# "free" as in no charge; "gluten-free" in the inbox example is not an offer.
+FREE = r"(?<!gluten-)\bfree\b"
+
+
 def page(path: str) -> str:
     return (Path("site") / path).read_text(encoding="utf-8")
 
@@ -92,8 +96,29 @@ class ContentTest(unittest.TestCase):
     def test_ai_page_paid_not_free(self):
         html = page("ai/index.html")
         self.assertIn("get in touch for a price", html.lower())
-        self.assertIsNone(re.search(r"\bfree\b", html, re.I))
+        self.assertIsNone(re.search(FREE, html, re.I))
         self.assertNotRegex(html, r"[£€$]\s?\d")
+
+    def test_free_check_still_catches_free_training(self):
+        self.assertIsNotNone(re.search(FREE, "Free training for all", re.I))
+        self.assertIsNone(re.search(FREE, "Is the menu gluten-free?", re.I))
+
+    def test_ai_inbox_demo_emails(self):
+        ex = page("ai/index.html").split("/examples")[1].split("</section>")[0]
+        self.assertIn('class="inbox-demo"', ex)
+        self.assertLess(ex.index('class="inbox-demo"'), ex.index('class="prose"'))
+        rows = ex.split('<ol class="inbox-demo__rows">')[1].split("</ol>")[0]
+        self.assertEqual(len(re.findall(r"<li", rows)), 6)
+        senders = re.findall(r'class="inbox-demo__from">([^<]+)<', rows)
+        self.assertEqual(senders, ["Maria S.", "Tom", "Rio Catering", "Jo", "Ana R.", "Sam"])
+        tags = re.findall(r'class="tag[^"]*">([^<]+)<', rows)
+        self.assertEqual(tags, ["lead", "enquiry"] * 3)
+        self.assertEqual(rows.count("<mark>"), 9)
+        self.assertRegex(ex, r'class="inbox-demo__bar" aria-hidden="true"')
+        self.assertRegex(ex, r'class="inbox-demo__divider[^"]*" aria-hidden="true"')
+        cap = ex.split("<figcaption>")[1].split("</figcaption>")[0].lower()
+        self.assertIn("example", cap)
+        self.assertIn("made up", cap)
 
     def test_ai_page_no_third_party_brands(self):
         low = page("ai/index.html").lower()
