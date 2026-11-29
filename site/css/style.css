@@ -17,6 +17,7 @@
   --accent-hover: #ccf895;
   --bench-bg: #101418cc;
   --sand: #e9dcc0;
+  --blue: #7cc4ff;
 
   --mono: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", SFMono-Regular, Menlo, "DejaVu Sans Mono", "Liberation Mono", monospace;
   --sans: system-ui, sans-serif;
@@ -635,6 +636,261 @@ a.tile:hover {
   width: 9px;
   height: 9px;
   background: var(--accent);
+}
+
+/* ---------- Inbox demo (/ai/) ----------
+   The rules outside the media query are the finished still: every email
+   tagged, leads first. The loop is only added when motion is allowed, so
+   reduced motion, print and browsers without @property get the still. */
+
+@property --read {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --mark {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+@property --done {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+.inbox-demo {
+  --row-h: 3.375rem;
+  --inbox-loop: 12s;
+  display: grid;
+  max-width: 40rem;
+  margin: 0 0 32px;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius);
+}
+
+.inbox-demo__bar {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.inbox-demo__status {
+  display: grid;
+  text-align: right;
+}
+
+.inbox-demo__status > * {
+  grid-area: 1 / 1;
+  opacity: 0;
+}
+
+.inbox-demo__status > :last-child {
+  opacity: 1;
+}
+
+.inbox-demo__rows {
+  grid-area: 2 / 1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.inbox-demo__row {
+  --done: 1;
+  --mark: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: center;
+  column-gap: 12px;
+  height: var(--row-h);
+  padding: 0 14px;
+  border-bottom: 1px solid var(--panel-border);
+  background-color: color-mix(in srgb, var(--accent) calc(var(--read) * 7%), transparent);
+  box-shadow: inset calc(var(--read) * 3px) 0 0 var(--accent);
+  transform: translateY(calc(var(--shift) * var(--row-h)));
+}
+
+/* Arrival order 1-6 -> sorted slot: leads 1, 3, 5 move up, enquiries down. */
+.inbox-demo__row:nth-child(1) { --shift: 0; }
+.inbox-demo__row:nth-child(2) { --shift: 2; }
+.inbox-demo__row:nth-child(3) { --shift: -1; }
+.inbox-demo__row:nth-child(4) { --shift: 1; }
+.inbox-demo__row:nth-child(5) { --shift: -2; }
+.inbox-demo__row:nth-child(6) { --shift: 0; }
+
+.inbox-demo__from,
+.inbox-demo__subj {
+  grid-column: 1;
+  font-size: 0.875rem;
+}
+
+.inbox-demo__from {
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.inbox-demo__subj {
+  overflow: hidden;
+  color: var(--muted);
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.inbox-demo mark {
+  padding: 0 2px;
+  color: color-mix(in srgb, var(--text) calc(var(--mark) * 100%), var(--muted));
+  background: color-mix(in srgb, var(--accent) calc(var(--mark) * 18%), transparent);
+}
+
+.inbox-demo .is-enquiry mark {
+  background: color-mix(in srgb, var(--blue) calc(var(--mark) * 16%), transparent);
+}
+
+.inbox-demo__row > .tag {
+  grid-area: 1 / 2 / 3;
+  align-self: center;
+  padding: 2px 8px;
+  border: 1px solid;
+  font-size: 0.75rem;
+  opacity: var(--done);
+  transform: translateX(calc((1 - var(--done)) * 6px));
+}
+
+.tag--enquiry {
+  color: var(--blue);
+}
+
+.inbox-demo__divider {
+  grid-area: 2 / 1;
+  align-self: start;
+  height: 0;
+  margin: calc(3 * var(--row-h) - 1px) 0 0;
+  padding: 0 10px;
+  border-top: 1px dashed var(--accent);
+  text-align: right;
+  pointer-events: none;
+}
+
+.inbox-demo__divider span {
+  display: inline-block;
+  padding: 0 6px;
+  background: var(--panel);
+  transform: translateY(-50%);
+}
+
+.inbox-demo figcaption {
+  grid-row: 3;
+  padding: 10px 14px;
+  border-top: 1px solid var(--panel-border);
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .inbox-demo__rows {
+    animation: inbox-fade var(--inbox-loop) linear infinite;
+  }
+
+  .inbox-demo__divider {
+    animation: inbox-divider var(--inbox-loop) linear infinite;
+  }
+
+  .inbox-demo__status > *,
+  .inbox-demo__row {
+    animation: var(--inbox-loop) linear infinite;
+  }
+
+  .inbox-demo__status > :nth-child(1) { animation-name: inbox-status-1; }
+  .inbox-demo__status > :nth-child(2) { animation-name: inbox-status-2; }
+  .inbox-demo__status > :nth-child(3) { animation-name: inbox-status-3; }
+
+  .inbox-demo__row:nth-child(1) { animation-name: inbox-row-1, inbox-sort; }
+  .inbox-demo__row:nth-child(2) { animation-name: inbox-row-2, inbox-sort; }
+  .inbox-demo__row:nth-child(3) { animation-name: inbox-row-3, inbox-sort; }
+  .inbox-demo__row:nth-child(4) { animation-name: inbox-row-4, inbox-sort; }
+  .inbox-demo__row:nth-child(5) { animation-name: inbox-row-5, inbox-sort; }
+  .inbox-demo__row:nth-child(6) { animation-name: inbox-row-6, inbox-sort; }
+}
+
+/* 12 s loop: fade in, read rows one by one (0.9 s apart), sort at ~6.8 s,
+   hold, fade out. Each row: highlight + marks on, then tag in. */
+@keyframes inbox-row-1 {
+  0%, 6.67% { --read: 0; --mark: 0; --done: 0; }
+  9.17%, 13.33% { --read: 1; --mark: 1; --done: 0; }
+  15%, 100% { --read: 0; --mark: 1; --done: 1; }
+}
+
+@keyframes inbox-row-2 {
+  0%, 14.17% { --read: 0; --mark: 0; --done: 0; }
+  16.67%, 20.83% { --read: 1; --mark: 1; --done: 0; }
+  22.5%, 100% { --read: 0; --mark: 1; --done: 1; }
+}
+
+@keyframes inbox-row-3 {
+  0%, 21.67% { --read: 0; --mark: 0; --done: 0; }
+  24.17%, 28.33% { --read: 1; --mark: 1; --done: 0; }
+  30%, 100% { --read: 0; --mark: 1; --done: 1; }
+}
+
+@keyframes inbox-row-4 {
+  0%, 29.17% { --read: 0; --mark: 0; --done: 0; }
+  31.67%, 35.83% { --read: 1; --mark: 1; --done: 0; }
+  37.5%, 100% { --read: 0; --mark: 1; --done: 1; }
+}
+
+@keyframes inbox-row-5 {
+  0%, 36.67% { --read: 0; --mark: 0; --done: 0; }
+  39.17%, 43.33% { --read: 1; --mark: 1; --done: 0; }
+  45%, 100% { --read: 0; --mark: 1; --done: 1; }
+}
+
+@keyframes inbox-row-6 {
+  0%, 44.17% { --read: 0; --mark: 0; --done: 0; }
+  46.67%, 50.83% { --read: 1; --mark: 1; --done: 0; }
+  52.5%, 100% { --read: 0; --mark: 1; --done: 1; }
+}
+
+@keyframes inbox-sort {
+  0%, 56.67% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.6, 0.05, 0.3, 1);
+  }
+  63.33%, 100% { transform: translateY(calc(var(--shift) * var(--row-h))); }
+}
+
+@keyframes inbox-fade {
+  0% { opacity: 0; }
+  4%, 93% { opacity: 1; }
+  97%, 100% { opacity: 0; }
+}
+
+@keyframes inbox-divider {
+  0%, 63.33% { opacity: 0; }
+  66.67%, 93% { opacity: 1; }
+  97%, 100% { opacity: 0; }
+}
+
+@keyframes inbox-status-1 {
+  0%, 55.83% { opacity: 1; }
+  56.67%, 100% { opacity: 0; }
+}
+
+@keyframes inbox-status-2 {
+  0%, 55.83% { opacity: 0; }
+  56.67%, 64.17% { opacity: 1; }
+  65%, 100% { opacity: 0; }
+}
+
+@keyframes inbox-status-3 {
+  0%, 64.17% { opacity: 0; }
+  65%, 100% { opacity: 1; }
 }
 
 /* ---------- Small screens ---------- */

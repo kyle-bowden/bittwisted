@@ -10,6 +10,8 @@ PAIRS = [
     ("--accent", "--bg"),
     ("--text", "--panel"),
     ("--muted", "--panel"),
+    ("--accent", "--panel"),
+    ("--blue", "--panel"),
 ]
 
 
