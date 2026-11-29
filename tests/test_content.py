@@ -173,7 +173,7 @@ class ContentTest(unittest.TestCase):
         self.assertRegex(ex, r'class="inbox-demo__divider[^"]*" aria-hidden="true"')
         cap = ex.split("<figcaption>")[1].split("</figcaption>")[0].lower()
         self.assertIn("example", cap)
-        self.assertIn("made up", cap)
+        self.assertNotIn("made up", cap)
 
     def test_ai_inbox_demo_can_be_paused(self):
         # WCAG 2.2.2: the loop runs past 5 s, so visitors need a pause.
