@@ -105,9 +105,19 @@ class ContentTest(unittest.TestCase):
         for needle in ("grandmother", 'href="/art/"', 'href="/games/"', "sculpt"):
             self.assertIn(needle, creative)
 
+    def test_coding_is_20_plus_years_20_professionally(self):
+        # Coding for longer than 20 years; 20 of them professionally.
+        for path in ("index.html", "about/index.html", "ai/index.html"):
+            html = page(path)
+            with self.subTest(path=path):
+                self.assertIn("20+ years", html)
+                self.assertNotRegex(html, r"(?<![\w+])20 years(?! of builds)")
+        for path in ("about/index.html", "ai/index.html"):
+            self.assertRegex(page(path), r"20 (of them )?professionally")
+
     def test_ai_page_offer(self):
         html = page("ai/index.html")
-        for needle in ("Algarve", "remote", "one-to-one", "workshop", "/zazoo/", "20 years"):
+        for needle in ("Algarve", "remote", "one-to-one", "workshop", "/zazoo/", "20+ years"):
             self.assertIn(needle, html)
         steps = html.split('<ol class="timeline">')[1].split("</ol>")[0]
         self.assertEqual(len(re.findall(r"<li", steps)), 3)
