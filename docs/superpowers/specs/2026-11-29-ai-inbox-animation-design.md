@@ -32,6 +32,7 @@ Show, not tell, what AI does for everyday work: an inbox where AI reads each ema
 - Sequence (one loop, ~12 s): a highlight bar reads each row in turn and lights the bold words (lime for lead, blue for enquiry), the row's tag (`lead` / `enquiry`) appears; then rows slide so leads sit on top, a dashed divider shows `leads 3 · enquiries 3`; hold; fade and restart.
 - `prefers-reduced-motion: reduce`: the loop still runs (owner's call, 2026-11-29, after seeing only the still on a desktop with animations off). The site-wide reduce rule skips the demo; everything else on the site still honours it. The base styles stay the finished state for anything that does not run animations.
 - Screen readers: DOM keeps every email and its tag as text; a `<figcaption>` says it is an example of AI reading emails and putting leads first. Visual reordering uses `transform`, not DOM changes.
+- Pause (WCAG 2.2.2, added 2026-11-29): a `pause` checkbox in the figcaption freezes the loop via `:has(:checked)`, no script.
 - Works at 360px: subjects truncate with an ellipsis, no horizontal scroll.
 
 ## Left to the builder

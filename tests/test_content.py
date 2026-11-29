@@ -120,6 +120,13 @@ class ContentTest(unittest.TestCase):
         self.assertIn("example", cap)
         self.assertIn("made up", cap)
 
+    def test_ai_inbox_demo_can_be_paused(self):
+        # WCAG 2.2.2: the loop runs past 5 s, so visitors need a pause.
+        fig = page("ai/index.html").split('<figure class="inbox-demo">')[1].split("</figure>")[0]
+        cap = fig.split("<figcaption>")[1].split("</figcaption>")[0]
+        self.assertRegex(cap, r'<label class="inbox-demo__pause[^"]*"><input type="checkbox"> pause</label>')
+        self.assertNotIn("aria-hidden", cap)
+
     def test_ai_page_no_third_party_brands(self):
         low = page("ai/index.html").lower()
         for name in ("openai", "openworks", "chatgpt"):

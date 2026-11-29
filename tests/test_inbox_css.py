@@ -96,6 +96,10 @@ class InboxCssTest(unittest.TestCase):
         for decl in ("text-overflow: ellipsis", "white-space: nowrap", "overflow: hidden"):
             self.assertIn(decl, sender)
 
+    def test_inbox_pause_stops_every_animation(self):
+        self.assertRegex(CSS, r"\.inbox-demo:has\(\.inbox-demo__pause :checked\) \*\s*\{"
+                              r"[^}]*animation-play-state:\s*paused")
+
 
 if __name__ == "__main__":
     unittest.main()

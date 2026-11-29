@@ -794,6 +794,10 @@ a.tile:hover {
 }
 
 .inbox-demo figcaption {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
   grid-row: 3;
   padding: 10px 14px;
   border-top: 1px solid var(--panel-border);
@@ -824,6 +828,28 @@ a.tile:hover {
 .inbox-demo__row:nth-child(4) { animation-name: inbox-row-4, inbox-sort; }
 .inbox-demo__row:nth-child(5) { animation-name: inbox-row-5, inbox-sort; }
 .inbox-demo__row:nth-child(6) { animation-name: inbox-row-6, inbox-sort; }
+
+/* Pause (WCAG 2.2.2): a plain checkbox, no script. */
+.inbox-demo__pause {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  cursor: pointer;
+}
+
+.inbox-demo__pause input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.inbox-demo:has(.inbox-demo__pause :checked) * {
+  animation-play-state: paused;
+}
 
 /* 12 s loop: fade in, read rows one by one (0.9 s apart), sort at ~6.8 s,
    hold, fade out. Each row: highlight + marks on, then tag in. */
