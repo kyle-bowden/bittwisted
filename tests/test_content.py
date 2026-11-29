@@ -86,11 +86,24 @@ class ContentTest(unittest.TestCase):
             self.assertIn(needle, html)
         self.assertNotIn("Senior System Developer", html)
 
-    def test_about_page_story(self):
-        story = page("about/index.html").split("/story")[1].split("</section>")[0]
+    def section(self, html, label):
+        return html.split('<p class="label">%s</p>' % label)[1].split("</section>")[0]
+
+    def test_about_page_reads_in_order(self):
+        html = page("about/index.html")
+        labels = re.findall(r'<p class="label">(/[a-z_]+)</p>', html)
+        self.assertEqual(labels, ["/story", "/career", "/creative", "/contact"])
+        story = self.section(html, "/story")
         for needle in ("first console", "fix their computers", "Turbo Pascal", "3 weeks",
-                       "head of department", "matric", "grandmother", 'href="/games/"'):
+                       "head of department", "matric"):
             self.assertIn(needle, story)
+        career = self.section(html, "/career")
+        for needle in ("South Africa", "London", "Equal Experts", "AstraZeneca",
+                       "HMRC", "Sky", "The National Archives", 'href="/zazoo/"'):
+            self.assertIn(needle, career)
+        creative = self.section(html, "/creative")
+        for needle in ("grandmother", 'href="/art/"', 'href="/games/"', "sculpt"):
+            self.assertIn(needle, creative)
 
     def test_ai_page_offer(self):
         html = page("ai/index.html")
