@@ -102,15 +102,23 @@ class ContentTest(unittest.TestCase):
         labels = re.findall(r'<p class="label">(/[a-z_]+)</p>', html)
         self.assertEqual(labels, ["/story", "/career", "/creative", "/contact"])
         story = self.section(html, "/story")
-        for needle in ("first console", "fix their computers", "Turbo Pascal", "3 weeks",
-                       "head of department", "matric"):
+        for needle in ("first console when I was four", "building my own PCs",
+                       "paying me to fix their computers", "Turbo Pascal", "three weeks",
+                       "my friends and my teacher", "head of department",
+                       "fixed it right there while she watched", "matric exam twice"):
             self.assertIn(needle, story)
         career = self.section(html, "/career")
-        for needle in ("South Africa", "London", "Equal Experts", "AstraZeneca",
-                       "HMRC", "Sky", "The National Archives", 'href="/zazoo/"'):
+        for needle in ("South Africa in 2008", "London in 2015", "Equal Experts",
+                       "work directly with clients", "AstraZeneca", "HMRC", "Sky",
+                       "The National Archives", "My wife and I opened",
+                       "family restaurant and soft-play venue in the Algarve",
+                       'href="/zazoo/"'):
             self.assertIn(needle, career)
         creative = self.section(html, "/creative")
-        for needle in ("grandmother", 'href="/art/"', 'href="/games/"', "sculpt"):
+        for needle in ("grandmother", 'href="/art/"', 'href="/games/"', 'taught myself to <a href="/art/">sculpt</a>',
+                       "writing the code to making the art and sound",
+                       "a game every year since I started working as a developer",
+                       "the first one I'm putting out into the world"):
             self.assertIn(needle, creative)
 
     def test_coding_is_20_plus_years_20_professionally(self):
