@@ -175,6 +175,31 @@ class ContentTest(unittest.TestCase):
         self.assertIn("example", cap)
         self.assertNotIn("made up", cap)
 
+    def test_ai_files_demo(self):
+        ex = page("ai/index.html").split("/examples")[1].split("</section>")[0]
+        self.assertIn('class="files-demo"', ex)
+        self.assertLess(ex.index('class="inbox-demo"'), ex.index('class="files-demo"'))
+        self.assertLess(ex.index('class="files-demo"'), ex.index('class="prose"'))
+        fig = ex.split('<figure class="files-demo">')[1].split("</figure>")[0]
+        rows = fig.split('<ol class="files-demo__rows">')[1].split("</ol>")[0]
+        self.assertEqual(len(re.findall(r"<li", rows)), 9)
+        self.assertEqual(re.findall(r'class="files-demo__folder">([^<]+)<', rows),
+                         ["invoices/", "receipts/", "photos/"])
+        self.assertEqual(re.findall(r'class="files-demo__old">([^<]+)<', rows),
+                         ["scan0003.pdf", "IMG_2041.jpg", "receipt.jpg",
+                          "Invoice (1).pdf", "IMG_2042.jpg", "receipt (2).jpg"])
+        self.assertEqual(re.findall(r'class="files-demo__new">([^<]+)<', rows),
+                         ["rio-catering-mar.pdf", "terrace-sunset.jpg", "fuel-2026-03-14.jpg",
+                          "fresh-fish-co-apr.pdf", "birthday-setup.jpg", "ink-2026-03-20.jpg"])
+        self.assertEqual(re.findall(r'class="tag files-demo__to">([^<]+)<', rows),
+                         ["invoices/", "photos/", "receipts/"] * 2)
+        # The empty-folder text is only for the start of the loop.
+        self.assertEqual(len(re.findall(r'<span aria-hidden="true">empty</span><span>2 files</span>', rows)), 3)
+        self.assertRegex(fig, r'class="files-demo__bar" aria-hidden="true"')
+        cap = fig.split("<figcaption>")[1].split("</figcaption>")[0]
+        self.assertIn("An example: AI reads each file, gives it a clear name and moves it into the right folder.", cap)
+        self.assertRegex(cap, r'<label class="files-demo__pause tag"><input type="checkbox"> pause</label>')
+
     def test_ai_inbox_demo_can_be_paused(self):
         # WCAG 2.2.2: the loop runs past 5 s, so visitors need a pause.
         fig = page("ai/index.html").split('<figure class="inbox-demo">')[1].split("</figure>")[0]
