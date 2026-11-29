@@ -639,9 +639,11 @@ a.tile:hover {
 }
 
 /* ---------- Inbox demo (/ai/) ----------
-   The rules outside the media query are the finished still: every email
-   tagged, leads first. The loop is only added when motion is allowed, so
-   reduced motion, print and browsers without @property get the still. */
+   The base values are the finished still (every email tagged, leads
+   first) for anything that does not run the animations. The loop always
+   runs, also under reduced motion (owner's call): the site-wide reduce
+   rule below skips the demo. Without @property it still loops, but the
+   highlight, marks and tags snap instead of fading. */
 
 @property --read {
   syntax: "<number>";
@@ -799,31 +801,29 @@ a.tile:hover {
   font-size: 0.875rem;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .inbox-demo__rows {
-    animation: inbox-fade var(--inbox-loop) linear infinite;
-  }
-
-  .inbox-demo__divider {
-    animation: inbox-divider var(--inbox-loop) linear infinite;
-  }
-
-  .inbox-demo__status > *,
-  .inbox-demo__row {
-    animation: var(--inbox-loop) linear infinite;
-  }
-
-  .inbox-demo__status > :nth-child(1) { animation-name: inbox-status-1; }
-  .inbox-demo__status > :nth-child(2) { animation-name: inbox-status-2; }
-  .inbox-demo__status > :nth-child(3) { animation-name: inbox-status-3; }
-
-  .inbox-demo__row:nth-child(1) { animation-name: inbox-row-1, inbox-sort; }
-  .inbox-demo__row:nth-child(2) { animation-name: inbox-row-2, inbox-sort; }
-  .inbox-demo__row:nth-child(3) { animation-name: inbox-row-3, inbox-sort; }
-  .inbox-demo__row:nth-child(4) { animation-name: inbox-row-4, inbox-sort; }
-  .inbox-demo__row:nth-child(5) { animation-name: inbox-row-5, inbox-sort; }
-  .inbox-demo__row:nth-child(6) { animation-name: inbox-row-6, inbox-sort; }
+.inbox-demo__rows {
+  animation: inbox-fade var(--inbox-loop) linear infinite;
 }
+
+.inbox-demo__divider {
+  animation: inbox-divider var(--inbox-loop) linear infinite;
+}
+
+.inbox-demo__status > *,
+.inbox-demo__row {
+  animation: var(--inbox-loop) linear infinite;
+}
+
+.inbox-demo__status > :nth-child(1) { animation-name: inbox-status-1; }
+.inbox-demo__status > :nth-child(2) { animation-name: inbox-status-2; }
+.inbox-demo__status > :nth-child(3) { animation-name: inbox-status-3; }
+
+.inbox-demo__row:nth-child(1) { animation-name: inbox-row-1, inbox-sort; }
+.inbox-demo__row:nth-child(2) { animation-name: inbox-row-2, inbox-sort; }
+.inbox-demo__row:nth-child(3) { animation-name: inbox-row-3, inbox-sort; }
+.inbox-demo__row:nth-child(4) { animation-name: inbox-row-4, inbox-sort; }
+.inbox-demo__row:nth-child(5) { animation-name: inbox-row-5, inbox-sort; }
+.inbox-demo__row:nth-child(6) { animation-name: inbox-row-6, inbox-sort; }
 
 /* 12 s loop: fade in, read rows one by one (0.9 s apart), sort at ~6.8 s,
    hold, fade out. Each row: highlight + marks on, then tag in. */
@@ -921,7 +921,7 @@ a.tile:hover {
 /* ---------- Motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {
-  *,
+  *:not(.inbox-demo *),
   *::before,
   *::after {
     animation-duration: 0.01ms !important;

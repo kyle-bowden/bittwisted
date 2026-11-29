@@ -42,11 +42,15 @@ class InboxCssTest(unittest.TestCase):
     def setUp(self):
         self.still, self.motion = split_motion(CSS)
 
-    def test_inbox_animates_only_with_motion_allowed(self):
-        for decl in ANIMATION.findall(self.still):
-            self.assertNotIn("inbox-", decl)
+    def test_inbox_animates_even_with_reduced_motion(self):
+        # Owner's call: the demo always loops. Its animations sit outside any
+        # motion query, and the site-wide reduce rule skips the demo.
+        self.assertNotIn("inbox-", self.motion)
         for name in ["inbox-sort", "inbox-fade"] + ["inbox-row-%d" % n for n in range(1, 7)]:
-            self.assertRegex(self.motion, r"animation[^;]*\b%s\b" % name)
+            self.assertRegex(self.still, r"animation[^;]*\b%s\b" % name)
+        reduce = CSS.split("@media (prefers-reduced-motion: reduce)")[1]
+        selector = reduce.split("{")[1]
+        self.assertIn(":not(.inbox-demo *)", selector)
 
     def test_inbox_keyframes_defined(self):
         used = set()

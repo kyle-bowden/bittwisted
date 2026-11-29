@@ -13,7 +13,6 @@ Show, not tell, what AI does for everyday work: an inbox where AI reads each ema
 
 ## Anti-goals
 - JavaScript, anything loaded from another host, video or GIF.
-- Motion for visitors who asked for less motion.
 - Text that reads as a real customer or a real result.
 
 ## Approaches
@@ -31,7 +30,7 @@ Show, not tell, what AI does for everyday work: an inbox where AI reads each ema
   5. Ana R. — "We'd like to **book** the whole space for a **wedding**" → lead
   6. Sam — "Is the menu **gluten-free**?" → enquiry
 - Sequence (one loop, ~12 s): a highlight bar reads each row in turn and lights the bold words (lime for lead, blue for enquiry), the row's tag (`lead` / `enquiry`) appears; then rows slide so leads sit on top, a dashed divider shows `leads 3 · enquiries 3`; hold; fade and restart.
-- `prefers-reduced-motion: reduce`: no animation; show the finished state (tags shown, leads first, divider shown).
+- `prefers-reduced-motion: reduce`: the loop still runs (owner's call, 2026-11-29, after seeing only the still on a desktop with animations off). The site-wide reduce rule skips the demo; everything else on the site still honours it. The base styles stay the finished state for anything that does not run animations.
 - Screen readers: DOM keeps every email and its tag as text; a `<figcaption>` says it is an example of AI reading emails and putting leads first. Visual reordering uses `transform`, not DOM changes.
 - Works at 360px: subjects truncate with an ellipsis, no horizontal scroll.
 
