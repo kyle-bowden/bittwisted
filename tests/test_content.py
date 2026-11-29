@@ -189,9 +189,12 @@ class ContentTest(unittest.TestCase):
 
     def test_ai_page_why_me_shows_ai_work(self):
         why = page("ai/index.html").split("/why_me")[1].split("</section>")[0]
-        for needle in ("AstraZeneca", "Parloa", "agentic",
+        for needle in ("AstraZeneca", "Parloa", "agentic", "every day", "Navigator",
+                       "AI copilot", "accept or reject", "improve my own workflows",
                        'href="https://www.linkedin.com/in/kyle-bowden-761b366b/" rel="noopener"'):
             self.assertIn(needle, why)
+        # The Parloa product is Navigator; "I build agentic AI" was wrong.
+        self.assertNotIn("At Parloa I build agentic AI", why)
 
     def test_ai_page_examples_are_everyday_work_not_marketing(self):
         ex = page("ai/index.html").split("/examples")[1].split("</section>")[0].lower()
