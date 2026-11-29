@@ -27,6 +27,13 @@ class ContentTest(unittest.TestCase):
         for href in ("/desktop-destruction/", "/zazoo/", "/games/", "/art/"):
             self.assertIn('href="%s"' % href, html)
 
+    def test_home_links_ai_training(self):
+        html = page("index.html")
+        self.assertIn('id="ai"', html)
+        section = html.split('id="ai"')[1].split("</section>")[0]
+        self.assertIn('href="/ai/"', section)
+        self.assertIn("Algarve", section)
+
     def test_home_proof_strip(self):
         html = page("index.html")
         for name in ("AstraZeneca", "HMRC", "Sky", "The National Archives"):
@@ -74,6 +81,28 @@ class ContentTest(unittest.TestCase):
         for needle in ("artist by mind", "South Africa", "London", "Equal Experts"):
             self.assertIn(needle, html)
         self.assertNotIn("Senior System Developer", html)
+
+    def test_ai_page_offer(self):
+        html = page("ai/index.html")
+        for needle in ("Algarve", "remote", "one-to-one", "workshop", "/zazoo/", "20 years"):
+            self.assertIn(needle, html)
+        steps = html.split('<ol class="timeline">')[1].split("</ol>")[0]
+        self.assertEqual(len(re.findall(r"<li", steps)), 3)
+
+    def test_ai_page_paid_not_free(self):
+        html = page("ai/index.html")
+        self.assertIn("get in touch for a price", html.lower())
+        self.assertIsNone(re.search(r"\bfree\b", html, re.I))
+        self.assertNotRegex(html, r"[£€$]\s?\d")
+
+    def test_ai_page_no_third_party_brands(self):
+        low = page("ai/index.html").lower()
+        for name in ("openai", "openworks", "chatgpt"):
+            self.assertNotIn(name, low)
+
+    def test_ai_page_cta(self):
+        self.assertIn('href="mailto:kyle.bowden@bittwisted.co.uk?subject=AI%20training"',
+                      page("ai/index.html"))
 
     def test_sitemap_lists_every_page(self):
         xml = page("sitemap.xml")

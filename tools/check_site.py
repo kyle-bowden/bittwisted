@@ -14,6 +14,7 @@ from urllib.parse import unquote, urlparse
 
 PAGES = [
     "index.html",
+    "ai/index.html",
     "desktop-destruction/index.html",
     "zazoo/index.html",
     "games/index.html",
@@ -21,7 +22,7 @@ PAGES = [
     "about/index.html",
     "404.html",
 ]
-NAV = ["/#work", "/games/", "/art/", "/about/", "mailto:kyle.bowden@bittwisted.co.uk"]
+NAV = ["/#work", "/ai/", "/games/", "/art/", "/about/", "mailto:kyle.bowden@bittwisted.co.uk"]
 
 HOST = "bittwisted.co.uk"
 MAX_IMAGE = 350 * 1024
