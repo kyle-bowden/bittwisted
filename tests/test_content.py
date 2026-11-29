@@ -69,6 +69,14 @@ class ContentTest(unittest.TestCase):
         self.assertIn("20 years", html)
         self.assertIn('<ol class="timeline">', html)
 
+    def test_a_game_every_year_desktop_destruction_first_release(self):
+        games = page("games/index.html")
+        self.assertIn("a game every year", games)
+        self.assertIn("Desktop Destruction is the first I am releasing", games)
+        self.assertIn("A game a year for 20 years", page("index.html"))
+        creative = page("about/index.html").split("/creative")[1].split("</section>")[0]
+        self.assertIn("every year", creative)
+
     def test_art_page(self):
         html = page("art/index.html")
         self.assertEqual(html.count("<figure"), 3)
@@ -111,7 +119,9 @@ class ContentTest(unittest.TestCase):
             html = page(path)
             with self.subTest(path=path):
                 self.assertIn("20+ years", html)
-                self.assertNotRegex(html, r"(?<![\w+])20 years(?! of builds)")
+                # A game a year for the 20 professional years is not a coding claim.
+                coding = re.sub(r"a game a year for 20 years", "", html, flags=re.I)
+                self.assertNotRegex(coding, r"(?<![\w+])20 years")
         for path in ("about/index.html", "ai/index.html"):
             self.assertRegex(page(path), r"20 (of them )?professionally")
 
